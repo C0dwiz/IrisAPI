@@ -10,6 +10,7 @@ library
       Network.IrisAPI.Types
     , Network.IrisAPI.Client
     , Network.IrisAPI.Requests
+    , Network.IrisAPI.Config
   hs-source-dirs: src
   build-depends:
       base >=4.18 && <5
@@ -20,6 +21,7 @@ library
     , http-client-tls
     , http-conduit
     , network
+    , yaml
   default-language: Haskell2010
 
 test-suite test-api
@@ -34,4 +36,5 @@ test-suite test-api
     , bytestring
     , http-client
     , http-client-tls
+    , yaml
   default-language: Haskell2010

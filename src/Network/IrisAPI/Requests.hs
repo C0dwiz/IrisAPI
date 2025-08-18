@@ -16,9 +16,11 @@ module Network.IrisAPI.Requests
 
 import Network.IrisAPI.Client (callIrisApi)
 import Network.IrisAPI.Types
-import Data.Text (Text, pack)
-import Data.Aeson (Value(..), decode)
+import Data.Text (Text, pack, unpack)
+import Data.Aeson (Value(..), eitherDecode)
 import qualified Data.ByteString.Lazy as LBS
+import Data.Text.Encoding (encodeUtf8)
+import Data.Either (isLeft)
 
 
 balance :: IrisClient -> IO (Either String Value)
@@ -40,8 +42,12 @@ callCommand client method params = do
     Left err -> return $ Left err
     Right v ->
       case v of
-        String "ok" -> return $ Right ()
-        _ -> return $ Left $ "Unexpected response: " ++ show v
+        _ -> do
+          let body = encodeUtf8 $ pack $ show v
+          case eitherDecode (LBS.fromStrict body) of
+            Left err -> return $ Left $ "JSON parse error: " ++ err ++ " ; body: " ++ show v
+            Right (String "ok") -> return $ Right ()
+            Right _ -> return $ Left $ "Unexpected response: " ++ show v
 
 
 giveSweets :: IrisClient -> [(Text, Text)] -> IO (Either String ())
@@ -69,8 +75,14 @@ pocketAllowAll client = callCommand client "pocket/allow_all" []
 
 
 pocketDenyUser :: IrisClient -> Text -> IO (Either String ())
-pocketDenyUser client userId = callCommand client "pocket/deny_user" [("user_id", userId)]
+pocketDenyUser client userId = 
+  if T.null userId
+    then return $ Left "User ID cannot be empty"
+    else callCommand client "pocket/deny_user" [("user_id", userId)]
 
 
 pocketAllowUser :: IrisClient -> Text -> IO (Either String ())
-pocketAllowUser client userId = callCommand client "pocket/allow_user" [("user_id", userId)]
+pocketAllowUser client userId =
+  if T.null userId
+    then return $ Left "User ID cannot be empty"
+    else callCommand client "pocket/allow_user" [("user_id", userId)]
