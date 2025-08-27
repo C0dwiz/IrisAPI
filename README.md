@@ -7,23 +7,15 @@
 Эта библиотека предоставляет набор функций для взаимодействия с Iris API, включая:
 
 *   Получение баланса
-*   Получение истории сладостей
-*   Получение истории золота
+*   Получение истории сладостей и золота
+*   Получение обновлений (событий)
 *   Выполнение команд (например, выдача сладостей/золота, включение/выключение кармана)
 *   Управление доступом пользователей к карману
-
-## Зависимости
-
-*   base
-*   aeson
-*   text
-*   bytestring
-*   http-client
-*   http-client-tls
-*   http-conduit
-*   network
+*   Получение информации о сделках и стакане ордеров
 
 ## Установка
+
+### С помощью Cabal
 
 1.  Установите GHC и Cabal.
 2.  Клонируйте репозиторий:
@@ -36,21 +28,25 @@
     ```bash
     cd IrisAPI
     ```
-4.  Обновите зависимости:
+4.  Соберите и установите проект:
 
     ```bash
-    cabal update
+    cabal install
     ```
-5.  Установите зависимости:
 
-    ```bash
-    cabal install --only-dependencies
-    ```
-6.  Соберите проект:
+### С помощью Stack
 
-    ```bash
-    cabal build
+1.  Установите Stack.
+2.  Добавьте этот репозиторий в ваш `stack.yaml` файл:
+
+    ```yaml
+    packages:
+    - '.'
+    - location:
+        git: https://github.com/C0dwiz/IrisApi.git
+        commit: <хэш_последнего_коммита>
     ```
+3.  Выполните `stack build` для сборки проекта.
 
 ## Использование
 
@@ -59,50 +55,38 @@
     ```haskell
     import Network.IrisAPI.Types
     import Network.IrisAPI.Requests
+    import Data.Text (pack)
     ```
 2.  Создайте экземпляр `IrisClient`:
 
     ```haskell
-    import Data.Text (pack)
-
     let client = IrisClient
           { botId = pack "your_bot_id"
           , irisToken = pack "your_iris_token"
+          , apiVersion = pack "0.1" -- Укажите желаемую версию API
           }
     ```
 3.  Вызовите нужные функции:
 
     ```haskell
-    balanceResult <- balance client
-    case balanceResult of
-      Left err -> putStrLn $ "Ошибка: " ++ err
-      Right v  -> putStrLn $ "Баланс: " ++ show v
-    ```
-
-## Примеры
-
-```haskell
-import Network.IrisAPI.Types
-import Network.IrisAPI.Requests
-import Data.Text (pack)
-
-main :: IO ()
-main = do
-    let client = IrisClient
-          { botId = pack "your_bot_id"
-          , irisToken = pack "your_iris_token"
-          }
-
+    -- | Получение баланса
     balanceResult <- balance client
     case balanceResult of
       Left err -> putStrLn $ "Ошибка: " ++ err
       Right v  -> putStrLn $ "Баланс: " ++ show v
 
+    -- | Получение истории сладостей
     sweetsHistoryResult <- sweetsHistory client
     case sweetsHistoryResult of
       Left err -> putStrLn $ "Ошибка: " ++ err
-      Right v  -> putStrLn $ "История сладостей: " ++ show v
-```
+      Right transactions  -> putStrLn $ "История сладостей: " ++ show transactions
+
+    -- | Получение стакана ордеров
+    orderBookResult <- getOrderBook
+    case orderBookResult of
+      Left err -> putStrLn $ "Ошибка: " ++ err
+      Right orderBook  -> putStrLn $ "Стакан ордеров: " ++ show orderBook
+    ```
 
 ## Лицензия
 

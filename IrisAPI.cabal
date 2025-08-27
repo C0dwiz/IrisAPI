@@ -11,6 +11,8 @@ library
     , Network.IrisAPI.Client
     , Network.IrisAPI.Requests
     , Network.IrisAPI.Config
+  other-modules:
+      Network.IrisAPI.Internal.HTTP
   hs-source-dirs: src
   build-depends:
       base >=4.18 && <5
